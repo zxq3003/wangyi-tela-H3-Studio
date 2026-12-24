@@ -8,7 +8,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/zxq3003/wangyi-ai-studio/releases/latest) 下载，解压后双击 `WangYi AI Studio.exe`。
+到 [Releases](https://github.com/zxq3003/wangyi-tela-H3-Studio/releases/latest) 下载，解压后双击 `wangyi-tela-H3-Studio.exe`。
 
 模型不在包里：
 
@@ -16,6 +16,8 @@
 - 在 设置 → 模型目录 里填已有的 ComfyUI `models` 文件夹。
 
 需要的模型：
+
+**全套 models 下载**：[百度网盘](https://pan.baidu.com/s/1UP8W3TOA3HUj4WaDcYKrmg?pwd=vqji)（提取码 `vqji`） · [夸克网盘](https://pan.quark.cn/s/04bce30947ec)
 
 | 位置 | 文件 |
 | --- | --- |
@@ -32,7 +34,7 @@
 
 ## 更新
 
-设置 → 软件更新 → 检查更新。只换程序文件，`models`、素材、成片、设置不动；装到一半出错会自动回滚。没有网络时可以「从本地更新包安装」（Releases 里的 `wangyi-ai-studio-<版本>.zip`）。
+设置 → 软件更新 → 检查更新。只换程序文件，`models`、素材、成片、设置不动；装到一半出错会自动回滚。没有网络时可以「从本地更新包安装」（Releases 里的 `wangyi-tela-H3-Studio-<版本>.zip`）。
 
 ## AI 控制（MCP）
 
@@ -41,7 +43,7 @@
 配置：打开软件 → 右上角设置 → 「AI 控制（MCP）」，点「复制 MCP 配置」，粘贴进 AI 客户端的 MCP 配置文件（Claude Desktop 是 `claude_desktop_config.json`，Cursor 是 `.cursor/mcp.json`）；Claude Code 点「复制 Claude Code 命令」在终端运行。配置大致是：
 
 ```json
-{ "mcpServers": { "wangyi-ai-studio": {
+{ "mcpServers": { "wangyi-tela-h3-studio": {
     "command": "<程序目录>\\python\\python.exe",
     "args": ["<程序目录>\\webui\\mcp_server.py"] } } }
 ```
