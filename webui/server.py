@@ -328,14 +328,10 @@ def text_encoders():
 
 
 # 模型去哪里下。只放确认过的地址
-MODEL_LINKS = [["模型网盘（夸克）", "https://pan.quark.cn/s/73cc0f024eb7"],
-               ["魔搭 ModelScope · Comfy-Org/MiniMax-H3", "https://www.modelscope.cn/models/Comfy-Org/MiniMax-H3"],
-               ["Hugging Face · Comfy-Org/MiniMax-H3", "https://huggingface.co/Comfy-Org/MiniMax-H3"],
-               ["Hugging Face · Depth-Anything-V2-Large（人脸白模用）", "https://huggingface.co/depth-anything/Depth-Anything-V2-Large"]]
-# 预设自带的加速 LoRA 去哪里下（文件名 → 地址）。国内打不开 huggingface 时用 hf-mirror
-LORA_LINKS = {n: [["Hugging Face · lightx2v/MiniMax-H3-Turbo", "https://huggingface.co/lightx2v/MiniMax-H3-Turbo/blob/main/" + n],
-                  ["hf-mirror（国内镜像）· lightx2v/MiniMax-H3-Turbo", "https://hf-mirror.com/lightx2v/MiniMax-H3-Turbo/blob/main/" + n],
-                  MODEL_LINKS[0]]
+MODEL_LINKS = [["模型网盘（百度）", "https://pan.baidu.com/s/1UP8W3TOA3HUj4WaDcYKrmg?pwd=vqji"],
+               ["模型网盘（夸克）", "https://pan.quark.cn/s/04bce30947ec"]]
+# 预设自带的加速 LoRA 去哪里下（文件名 → 地址）
+LORA_LINKS = {n: MODEL_LINKS
               for n in ("minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors", "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors")}
 VAE_NAMES = {"int8": "minimax_h3_video_vae_int8_convrot.safetensors", "fp16": "minimax_h3_video_vae_fp16.safetensors"}
 _VAE_CACHE = {}

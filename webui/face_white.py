@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GRAPH = ROOT / "assets" / "depth" / "depth_anything_v2_vitl_graph.onnx"
 GRAPH_INFO = ROOT / "assets" / "depth" / "depth_anything_v2_vitl_graph.json"
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-DOWNLOAD = "https://huggingface.co/depth-anything/Depth-Anything-V2-Large"
+DOWNLOAD = "https://pan.baidu.com/s/1UP8W3TOA3HUj4WaDcYKrmg?pwd=vqji"
 FILE_HINT = "depth_anything_v2_vitl.pth（或 .safetensors）"
 # 在模型目录下找这些文件夹（和 ComfyUI 里其他深度节点放的位置一样）
 DEPTH_DIRS = (("depthanything",), ("depth_anything",), ("depth-anything",), ("annotator", "depth-anything"), ("annotator", "depth_anything"))

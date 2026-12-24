@@ -3785,8 +3785,8 @@ setTimeout(() => loadDepth(), 1500);
 async function loadDepth() { try { DEPTH = await api('/api/depth'); } catch (e) { DEPTH = null; } if (CUR_TAB_IS_REF()) renderInspector(); }
 function CUR_TAB_IS_REF() { try { return S() === ST.ref; } catch (e) { return false; } }
 document.addEventListener('click', e => { if (!e.target.closest('[data-depthget]')) return;
-  const u = (DEPTH && DEPTH.link) || 'https://huggingface.co/depth-anything/Depth-Anything-V2-Large';
-  api('/api/open_url', { url: u }).then(x => { if (!x || !x.ok) toast(u, 'info', 9000); }).catch(() => toast(u, 'info', 9000)); });
+  modelBox('下载深度模型', '人脸白模用的深度模型不在模型目录里。', '下载后放进模型目录（和 ComfyUI 的 models 一样），放好后直接用。',
+    [['模型网盘（百度）', 'https://pan.baidu.com/s/1UP8W3TOA3HUj4WaDcYKrmg?pwd=vqji'], ['模型网盘（夸克）', 'https://pan.quark.cn/s/04bce30947ec']]); });
 async function previewBlur() {
   const g = guideOf('ref'), s = ST.ref; if (!g) return toast('先放参考视频', 'err');
   const tr = trimOf(g), set = faceStr(faceCfg(s.faceBlur) || FACE_DEF);
