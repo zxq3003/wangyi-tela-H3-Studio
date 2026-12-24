@@ -1,0 +1,13 @@
+# 本地数据与密钥，不要提交
+webui/data/
+webui/data/**
+*.log
+update-tools/private-key.json
+*.key
+models/
+inputs/
+outputs/
+cache/
+.updates/
+*.part
+*.zip

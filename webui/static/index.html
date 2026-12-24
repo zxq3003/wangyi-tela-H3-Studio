@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WangYi AI Studio</title>
+<link rel="icon" href="/static/brand/wy-logo.png" type="image/png">
+<script>
+  (function () {
+    // ?embed=canvas：嵌在画布的「tela Studio」栏目里，深浅色跟画布走（不写进本机设置）
+    var q = new URLSearchParams(location.search), embed = q.get('embed') === 'canvas';
+    var theme = embed ? (q.get('theme') || 'dark') : (localStorage.getItem('h3tela_theme') || 'light');
+    if (theme === 'dark') document.documentElement.classList.add('theme-dark');
+    if (embed) document.documentElement.classList.add('embed-canvas');
+  })();
+</script>
+<link rel="stylesheet" href="/static/style.css">
+<script>if (document.documentElement.classList.contains('embed-canvas')) document.write('<link rel="stylesheet" href="/static/embed-canvas.css">');</script>
+</head>
+<body>
+<div class="app">
+  <!-- 银幕：当前作品的画面放大、虚化后铺满整个窗口 -->
+  <i class="amb" id="amb" aria-hidden="true"></i>
+  <div class="mega" id="mega" aria-hidden="true"></div>
+
+  <header class="top" id="hero">
+    <div class="avatar" title="WangYi AI Studio"><img src="/static/brand/wy-logo.png" alt=""><span class="ver num" id="appVer"></span></div>
+    <nav class="tabs" id="tabs"></nav>
+    <span class="grow"></span>
+    <div class="status" id="status" title="点击查看 tela 控制">
+      <i class="dot" id="sDot"></i><span class="txt" id="sTxt">正在连接…</span>
+      <span class="sep"></span>
+      <span class="vram num" id="sVram"><span>—</span></span>
+      <span class="sep"></span>
+      <button class="sfree" id="bFree" title="释放显存 / 内存"></button>
+    </div>
+    <button class="ibtn" id="bLib" title="素材库"></button>
+    <button class="ibtn" id="bLog" title="tela 日志"></button>
+    <button class="ibtn" id="bSet" title="设置"></button>
+    <button class="ibtn" id="bTheme" title="深色 / 浅色"></button>
+    <h1 id="heroT" hidden></h1><p id="heroP" hidden></p>
+  </header>
+
+  <!-- 素材常驻在左侧，在这里上传 -->
+  <aside class="cast">
+    <div class="col-head"><h2>素材</h2><span class="sub" id="assetSub"></span><span class="grow"></span><button class="link" id="bLib2"></button></div>
+    <div class="cast-body" id="assets"></div>
+  </aside>
+
+  <section class="main">
+    <div class="stage-wrap">
+      <div class="stage" id="stage"></div>
+      <div class="stage-tools" id="stageTools"></div>
+      <div class="acts hidden" id="resbar"></div>
+      <div class="res-meta hidden num" id="resMeta"></div>
+      <div class="run hidden" id="run"></div>
+    </div>
+    <div class="split sh" id="spP" title="拖动调整提示词框高度，双击恢复"></div>
+    <div class="composer" id="composer">
+      <div class="mdstrip hidden" id="mdStrip"></div>
+      <div class="pwrap"><div class="phl" id="promptHl" aria-hidden="true"></div><textarea id="prompt" spellcheck="false"></textarea></div>
+      <div class="neg-wrap hidden" id="negWrap"><textarea id="neg" placeholder="反向提示词（不想出现的内容）" spellcheck="false"></textarea></div>
+      <div class="comp-bar" id="compBar"></div>
+    </div>
+  </section>
+
+  <div class="split sv" id="spL" title="拖动调整素材栏宽度，双击恢复"></div>
+  <div class="split sv" id="spR" title="拖动调整历史栏宽度，双击恢复"></div>
+  <aside class="reel">
+    <div class="col-head"><h2 id="dockTitle">历史</h2><span class="sub num" id="dockSub"></span><span class="grow"></span><button class="pkbtn hidden" id="pkBtn" title="多选，批量删除">多选</button></div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on" title="全部">全部</button><button data-f="star" title="只看收藏">收藏</button><button data-f="fail" title="只看失败">失败</button>
+    </div>
+    <div class="pickbar hidden" id="pickbar"><button data-pk="all" title="全选 / 再点一次全不选">全选</button><button data-pk="inv" title="选中的和没选中的对调">反选</button><button data-pk="del" class="danger" title="删除选中的记录">删除</button></div>
+    <div class="film" id="film"></div>
+    <button class="link" id="bOut" title="打开输出文件夹"></button>
+  </aside>
+</div>
+
+<!-- 参数浮层 -->
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-head"><h2 id="sheetT">参数</h2><span class="grow"></span><button class="link" id="bReset" title="恢复本页默认参数"></button></div>
+  <div class="sheet-body" id="inspector"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <header><h2 id="dwTitle"></h2><span class="grow"></span><span id="dwTools"></span><button class="ibtn" id="dwClose"></button></header>
+  <div class="body" id="dwBody"></div>
+</aside>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="picker" hidden>
+<script src="/static/app.js"></script>
+<script src="/static/agent.js"></script>
+</body>
+</html>

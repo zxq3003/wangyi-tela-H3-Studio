@@ -1,0 +1,52 @@
+/* 嵌在画布里（?embed=canvas）时的配色：和画布「玻璃」设计同色，盖掉自己的紫粉渐变和极光背景；只改颜色不改布局。
+   深浅色由画布决定，所以把自己的深浅色按钮藏起来。 */
+html.embed-canvas {
+  --page:#e7e5ed;
+  --card:rgba(250,248,255,.94); --card-2:rgba(118,88,153,.045); --soft:rgba(118,88,153,.07); --hover:rgba(118,88,153,.12);
+  --line:rgba(80,60,110,.11); --line-2:rgba(80,60,110,.2);
+  --text:#352c48; --text-2:#4d4361; --muted:#776d8b; --faint:#a59cb6;
+  --accent:#765899; --accent-2:#654a86; --accent-soft:rgba(118,88,153,.12); --accent-line:rgba(118,88,153,.42);
+  --grad:linear-gradient(140deg, #9a7fbd, #765899 62%, #5f4a86);
+  --app-bg:rgba(255,255,255,.36); --app-line:rgba(255,255,255,.72);
+  --glass:rgba(255,255,255,.43); --glass-line:rgba(255,255,255,.72);
+  --island:rgba(255,255,255,.5);
+  --panel:rgba(255,255,255,.43); --panel-line:rgba(255,255,255,.72); --panel-2:rgba(255,255,255,.3);
+  --mega:rgba(80,60,110,.12);
+  --shadow-lg:0 10px 26px rgba(69,49,108,.13), 0 28px 70px -16px rgba(69,49,108,.22);
+  --canvas-bg:radial-gradient(ellipse at 12% 22%, #bba7ddaa, transparent 50%), radial-gradient(ellipse at 90% 52%, #a9ced9aa, transparent 50%),
+    radial-gradient(ellipse at 30% 100%, #dec0d9aa, transparent 48%), #e7e5ed;
+}
+html.embed-canvas.theme-dark {
+  --page:#111123;
+  --card:rgba(24,22,39,.94); --card-2:rgba(255,255,255,.035); --soft:rgba(231,223,255,.06); --hover:rgba(231,223,255,.1);
+  --line:rgba(231,223,255,.12); --line-2:rgba(231,223,255,.2);
+  --text:#f0edf8; --text-2:#d6d0e4; --muted:#bbb3cc; --faint:#7f7894;
+  --accent:#c4b2ea; --accent-2:#d1c1f0; --accent-soft:rgba(209,193,240,.13); --accent-line:rgba(209,193,240,.42);
+  --grad:linear-gradient(140deg, #a48dcf, #8268b0 60%, #6a5596);
+  --app-bg:rgba(8,9,20,.14); --app-line:rgba(231,223,255,.15);
+  --glass:rgba(8,9,20,.14); --glass-line:rgba(231,223,255,.15);
+  --island:rgba(24,22,39,.5);
+  --panel:rgba(8,9,20,.14); --panel-line:rgba(231,223,255,.15); --panel-2:rgba(9,8,23,.08);
+  --mega:rgba(209,193,240,.1);
+  --shadow-lg:0 10px 26px rgba(5,3,18,.26), 0 28px 70px -12px rgba(0,0,0,.6);
+  --canvas-bg:radial-gradient(ellipse 62% 58% at 4% 25%, rgba(125,105,155,.40), transparent 92%),
+    radial-gradient(ellipse 43% 47% at 92% 68%, rgba(53,119,148,.50), transparent 95%),
+    radial-gradient(ellipse 32% 27% at 35% 102%, rgba(133,92,151,.42), transparent 95%),
+    linear-gradient(140deg, #191625, #0e1123 60%, #142535);
+}
+/* 背景：和画布其他页面一样的静态渐变，不要 tela 的极光和星星 */
+html.embed-canvas body, html.embed-canvas body > .bg { background:var(--canvas-bg) !important; }
+html.embed-canvas body > .bg .aur, html.embed-canvas body > .bg .stars { display:none !important; }
+/* 选中的标签：画布的淡紫玻璃 */
+html.embed-canvas .tab.active { background:color-mix(in srgb, var(--accent) 27%, transparent) !important; border-color:color-mix(in srgb, var(--accent) 28%, transparent) !important;
+  color:var(--text) !important; box-shadow:inset 0 1px 0 #ffffff1f !important; }
+html.embed-canvas .tab.active svg.i { color:var(--accent) !important; }
+html.embed-canvas .tab:hover { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+html.embed-canvas .avatar { box-shadow:0 8px 22px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+/* 整个页面底：画布的渐变，去掉 tela 的紫色光晕 */
+html.embed-canvas .app, html.embed-canvas .app.no-cast { background:var(--canvas-bg) !important; }
+html.embed-canvas .app::after, html.embed-canvas.theme-dark .app::after { background:none !important; }
+html.embed-canvas .app::before, html.embed-canvas.theme-dark .app::before { background:none !important; }
+/* 结果框里的斜向光带、上传框底色：去掉粉紫，用画布的淡紫 */
+html.embed-canvas .ghost { background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%) !important; }
+html.embed-canvas #bTheme { display:none !important; }
