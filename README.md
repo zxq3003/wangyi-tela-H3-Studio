@@ -4,7 +4,7 @@
 
 免费，仅限非商业使用。
 
-配套 [wangyi-ComfyUI 超级整合包](https://fcnfvp8qowdj.feishu.cn/wiki/Rr4XwST66iMhtdkxv28cr5eyn2f)（内置 200+ 精品工作流）。
+对 ComfyUI 有了解的可以看看 [wangyi-ComfyUI 超级整合包](https://fcnfvp8qowdj.feishu.cn/wiki/Rr4XwST66iMhtdkxv28cr5eyn2f)（内置 200+ 精品工作流）。
 
 ## 下载
 
@@ -56,8 +56,6 @@
 - `update-tools/make_update.py`：打更新包并签名（RSA-2048，纯标准库）
 
 直接跑源码：把 tela 的 Windows 发行包（`tela-windows-x86_64-cu134.zip`，0.5.20 以上）解压到仓库根目录（得到 `bin/`、`assets/` 等），然后 `python webui/server.py`。
-
-更新包带 RSA 签名，私钥不在仓库里。自己改了再分发的话，用 `python update-tools/make_update.py genkey` 生成你自己的密钥，并把 `webui/update-sources.json` 换成你自己的地址。
 
 ## 第三方组件
 
