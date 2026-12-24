@@ -53,7 +53,6 @@
 ## 源码
 
 - `webui/`：后台（`server.py`，只用 Python 标准库）和页面（`static/`）
-- `update-tools/make_update.py`：打更新包并签名（RSA-2048，纯标准库）
 
 直接跑源码：把 tela 的 Windows 发行包（`tela-windows-x86_64-cu134.zip`，0.5.20 以上）解压到仓库根目录（得到 `bin/`、`assets/` 等），然后 `python webui/server.py`。
 
