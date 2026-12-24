@@ -4310,7 +4310,8 @@ class Handler(BaseHTTPRequestHandler):
         url = str(self.read_json().get("url") or "")
         ann = [b["url"] for it in (ANNOUNCE["items"] or []) for b in it.get("buttons") or []]       # 公告里的按钮
         wy_pack = "https://fcnfvp8qowdj.feishu.cn/wiki/Rr4XwST66iMhtdkxv28cr5eyn2f?renamingWikiNode=true"
-        if url not in [u for _, u in MODEL_LINKS] + [u for L in LORA_LINKS.values() for _, u in L] + ann + [wy_pack]:
+        import face_white
+        if url not in [u for _, u in MODEL_LINKS] + [u for L in LORA_LINKS.values() for _, u in L] + ann + [wy_pack] + [face_white.DOWNLOAD]:
             return self.send_json({"ok": False, "error": "不在名单里的地址"}, 400)
         if CLOUD:
             return self.send_json({"ok": False, "error": "云端版打不开浏览器"})          # 界面会改成显示/复制地址
