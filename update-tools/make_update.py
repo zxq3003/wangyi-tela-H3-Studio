@@ -37,7 +37,7 @@ WEBUI = HOME / "webui"
 KEY_FILE = ROOT / "private-key.json"
 TRUST_FILE = WEBUI / "update-trust.json"
 PRODUCT = "h3-tela-studio"
-EXE = "WangYi AI Studio.exe"
+EXE = "wangyi-tela-H3-Studio.exe"
 
 # 与 webui/updater.py 的白名单一致
 EXACT = {EXE.lower(), "使用说明.txt", "webui/启动.bat", "webui/update-sources.json", "webui/update-trust.json"}
