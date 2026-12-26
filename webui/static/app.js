@@ -71,6 +71,10 @@ const WY_PACK_URL = 'https://fcnfvp8qowdj.feishu.cn/wiki/Rr4XwST66iMhtdkxv28cr5e
 const WY_PACK_SLOT = `<div class="slot"><div class="slot-head"><span class="name">wangyi-ComfyUI超级整合包</span></div>
   <div class="drop" data-wylink="${WY_PACK_URL}" style="min-height:72px;flex-direction:row;gap:10px"><div class="big">${ic('zap')}</div><div><b>内置200多精品工作流</b><br><small><a class="wy-link" href="${WY_PACK_URL}" target="_blank" rel="noopener noreferrer">详情点击了解</a></small></div></div>
 </div>`;
+const WY_API_SLOT = `<div class="slot"><div class="slot-head"><span class="name">在线API设置</span></div>
+  <a class="drop" href="/static/api-settings.html" target="_blank" rel="noopener noreferrer" style="min-height:72px;flex-direction:row;gap:10px;color:inherit;text-decoration:none"><div class="big">${ic('sliders')}</div><div><b>配置在线大模型 API</b><br><small>点击打开在线API设置</small></div></a></div>`;
+const WY_DRAMA_SLOT = `<div class="slot"><div class="slot-head"><span class="name">短剧分镜提示词生成</span></div>
+  <a class="drop" href="/static/drama-storyboard.html" target="_blank" rel="noopener noreferrer" style="min-height:72px;flex-direction:row;gap:10px;color:inherit;text-decoration:none"><div class="big">${ic('spark')}</div><div><b>短剧剧本与分镜提示词</b><br><small>点击打开短剧分镜提示词生成</small></div></a></div>`;
 
 // ================================================================== 常量与页面配置
 const FPS = 24;
@@ -617,7 +621,7 @@ function renderAssets() {
   $('.app').classList.toggle('no-cast', !visSlots.length);
   $('#assetSub').textContent = '';
   if (!visSlots.length) {
-    box.innerHTML = `<div class="nomedia">${ic('speech')}<br>文生视频不需要素材。<br>直接在下方写提示词；<br>要说话就点“台词”。</div>` + WY_PACK_SLOT;
+    box.innerHTML = `<div class="nomedia">${ic('speech')}<br>文生视频不需要素材。<br>直接在下方写提示词；<br>要说话就点“台词”。</div>` + WY_API_SLOT + WY_DRAMA_SLOT + WY_PACK_SLOT;
     return;
   }
   const tk = tokens();
@@ -667,12 +671,7 @@ function renderAssets() {
     const folded = sl.fold && !items.length && !ups.length && !FOLD_OPEN.has(tab + ':' + sl.key);
     return `<div class="slot ${sl.fold ? 'foldable' : ''} ${folded ? 'folded' : ''}"><div class="slot-head" ${sl.fold ? `data-fold="${sl.key}" title="${folded ? '点击展开' : '点击收起'}"` : ''}>${sl.fold ? `<span class="fold-ic">${ic('chevR', 's')}</span>` : ''}<span class="name">${sl.label}</span>${sl.optional ? '<span class="opt">可选</span>' : ''}
       <span class="grow"></span>${tkLabel && !folded ? `<span class="tokpill">${tkLabel}</span>` : ''}</div>${folded ? '' : body + (sl.tip && !(sl.kind === 'video' && items.length) ? `<div class="tip">${esc(slotMulti(sl) && sl.tipMulti || sl.tip)}</div>` : '')}</div>`;
-  }).join('') + (tab === 'ref' ? `<div class="slot"><div class="slot-head"><span class="name">分镜 md</span><span class="opt">可选</span></div>
-      ${MDM ? `<div class="acard mdcard" data-mdzone="1"><div class="ic">${ic('doc')}</div><div class="t"><b title="${esc(MDM.name)}">${esc(MDM.name)}</b><span>${MDM.md.blocks.length} 个分镜块${MDM.md.aspect ? ' · 画幅 ' + MDM.md.aspect : ''}</span></div>
-          <button class="mini-x" data-mdre="1" title="重新读取：md 文件在外面改过之后点一下">${ic('redo', 's')}</button><button class="mini-x" data-mdpick="1" title="换一个 md 文件">${ic('folder', 's')}</button><button class="mini-x" data-mdout="1" title="退出分镜 md">${ic('x', 's')}</button></div>`
-        : `<div class="drop" data-mdzone="1" data-mdpick="1" style="min-height:72px;flex-direction:row;gap:10px"><div class="big">${ic('doc')}</div><div><b>拖入或点击选择分镜 md</b><br><small>Easy H3 节点用的分镜文件</small></div></div>`}
-      <div class="tip">可选。按 md 里每个分镜块的时间段和提示词逐块生成，点「生成」才开始。</div></div>` : '')
-    + WY_PACK_SLOT;
+  }).join('') + WY_API_SLOT + WY_DRAMA_SLOT + WY_PACK_SLOT;
   // 参考视频在中间上传：这里只负责把上传进度同步过去
   if (tab === 'ref') { const u = (UPLOADING['ref:video'] || [])[0], el = $('#gUp'); if (u && !el) renderStage(); else if (u && el) el.textContent = u.pct + '%'; }
   fitCast();

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>短剧分镜提示词生成 · WangYi AI Studio</title>
+<link rel="icon" href="/static/brand/wy-logo.png">
+<style>
+:root{--bg:#f4f8fd;--side:#eef5fc;--card:#fff;--line:#dfe9f5;--text:#1c2c40;--muted:#8394a9;--blue:#2f86d9;--blue-l:#e8f3ff;--green:#22a06b;--red:#d9534f;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.6 "Microsoft YaHei","PingFang SC",-apple-system,sans-serif;display:flex;min-height:100vh}
+/* 侧栏 */
+.side{width:210px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;padding:4px 8px 18px}
+.logo img{width:26px;height:26px;border-radius:7px}
+.nav-group{font-size:11px;color:var(--muted);padding:16px 12px 6px;font-weight:700;letter-spacing:.5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;color:#43566f;text-decoration:none;font-size:13px;cursor:pointer;margin-bottom:2px}
+.nav-item:hover{background:#e3effb}
+.nav-item.on{background:var(--blue-l);color:var(--blue);font-weight:700}
+.nav-item svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+/* 主区 */
+main{flex:1;min-width:0;padding:22px 26px 60px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.head h1{margin:0;font-size:19px;font-weight:700}
+.model{color:var(--muted);font-size:12px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:6px 13px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.primary:hover{background:#2474bf;color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.mini{padding:3px 9px;font-size:12px}
+/* 步骤条 */
+.steps{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;flex:none}
+.step b{width:22px;height:22px;border-radius:50%;background:#edf3fa;color:#8aa0b8;display:grid;place-items:center;font-size:12px}
+.step.active{color:var(--blue);font-weight:700}
+.step.active b{background:var(--blue);color:#fff}
+.step i{font-style:normal;color:#a8b5c6;font-size:11.5px}
+.sline{flex:1;height:1px;background:var(--line);min-width:14px}
+/* 网格 */
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:0 2px 10px rgba(47,134,217,.04);margin-bottom:16px}
+.h4{margin:0 0 10px;font-size:13px;font-weight:700;color:#2d425c}
+.h4-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.h4-row .h4{margin:0}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.55}
+.modes{display:flex;flex-direction:column;gap:7px}
+.mode{border:1px solid var(--line);background:#f8fbff;border-radius:8px;padding:8px 12px;text-align:left;font-size:12.5px;color:#43566f;cursor:pointer}
+.mode:hover{border-color:#9cc8ef}
+.mode.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue);font-weight:700}
+select,input[type=number],input[type=text]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:#f8fbff;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:inherit}
+select:focus,input:focus{border-color:var(--blue);background:#fff}
+.ep-row{display:flex;align-items:center;gap:8px}
+.ep-row input{width:80px}
+.ep-hint{margin-top:7px}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.style{border:1px solid var(--line);background:#f8fbff;border-radius:9px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#4b5f78;cursor:pointer}
+.style:hover{border-color:#9cc8ef}
+.style.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue);font-weight:700}
+.style .ic{font-size:16px}
+.custom-wrap{margin-top:9px;display:none}
+textarea{width:100%;min-height:320px;border:1px solid var(--line);border-radius:9px;background:#f8fbff;padding:12px 14px;font:13px/1.7 inherit;color:var(--text);outline:none;resize:vertical}
+textarea:focus{border-color:var(--blue);background:#fff}
+.count{font-size:11.5px;color:var(--muted)}
+.upload{position:relative;overflow:hidden}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+.empty{color:var(--muted);font-size:12.5px;padding:18px 0;text-align:center}
+.result{white-space:pre-wrap;word-break:break-word;background:#f8fbff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;font:12.5px/1.7 "Microsoft YaHei",monospace;max-height:560px;overflow:auto;margin:0}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tab{border:none;background:none;padding:6px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.ep-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ep-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#f8fbff;border-radius:8px;padding:8px 12px;font-size:12.5px}
+.ep-item b{color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b2c42;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 26px rgba(0,0,0,.22);z-index:99;max-width:80vw;display:none}
+.toast.err{background:#c0392b}
+@media(max-width:980px){.side{display:none}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><img src="/static/brand/wy-logo.png" alt=""><span>WangYi AI Studio</span></div>
+  <a class="nav-item" href="/"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6M9 12h11"/></svg>返回工作台</a>
+  <div class="nav-group">AI 短剧制作</div>
+  <a class="nav-item on"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg>短剧分镜提示词生成</a>
+  <a class="nav-item" href="/static/api-settings.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M21 12h-2.5M5.5 12H3"/></svg>在线API设置</a>
+  <div class="nav-group">配套资源</div>
+  <a class="nav-item" href="https://fcnfvp8qowdj.feishu.cn/wiki/Rr4XwST66iMhtdkxv28cr5eyn2f?renamingWikiNode=true" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round"/></svg>ComfyUI 超级整合包</a>
+</aside>
+
+<main>
+  <div class="head">
+    <h1>短剧分镜提示词生成</h1>
+    <span class="model" id="model"></span>
+    <span class="sp"></span>
+    <button class="btn" id="btn-projects">我的剧本</button>
+    <button class="btn" id="btn-new">新建剧本</button>
+    <button class="btn" id="btn-settings">API设置</button>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="step active" data-s="1"><b>1</b><span>输入整理</span><i>素材与设定</i></div><div class="sline"></div>
+    <div class="step" data-s="2"><b>2</b><span>生成剧本</span><i>AI 写稿</i></div><div class="sline"></div>
+    <div class="step" data-s="3"><b>3</b><span>审核评分</span><i>打分与建议</i></div><div class="sline"></div>
+    <div class="step" data-s="4"><b>4</b><span>拆分镜</span><i>出图提示词</i></div>
+  </div>
+
+  <div class="grid">
+    <!-- 左列：设定 -->
+    <div>
+      <div class="card">
+        <h4 class="h4">模式选择</h4>
+        <div class="modes" id="modes"></div>
+        <h4 class="h4" style="margin-top:16px">单集时长</h4>
+        <select id="duration"></select>
+        <h4 class="h4" style="margin-top:16px">集数</h4>
+        <div class="ep-row"><input id="episodes" type="number" min="1" max="200" value="1"><span>集</span></div>
+        <div class="hint ep-hint">填 1 = 单集；填 3/5/10/30/60 = 先出分集大纲，再逐集展开成剧本。每集时长展开时可单独改。</div>
+        <h4 class="h4" style="margin-top:16px">风格预设</h4>
+        <div class="styles" id="styles"></div>
+        <div class="custom-wrap" id="custom-wrap"><input id="custom" type="text" placeholder="自定义：例如「民国悬疑 + 双向救赎」"></div>
+      </div>
+    </div>
+
+    <!-- 右列：素材与结果 -->
+    <div>
+      <div class="card">
+        <div class="h4-row">
+          <h4 class="h4" id="material-title">剧情描述 / 小说段落</h4>
+          <span class="sp"></span>
+          <span class="count" id="count">0 字</span>
+          <label class="btn mini upload">导入 txt<input type="file" id="file" accept=".txt,.md"></label>
+        </div>
+        <textarea id="material" placeholder="把你想到的一段话写在这里，或者直接粘贴小说剧情。&#10;&#10;例：末日在废土，一个修表匠发现自己每天醒来都会忘掉最亲的人，但手腕上的表永远停在她死去那一秒。&#10;&#10;也可以粘贴整段小说原文，AI 会自己提取人物和冲突。"></textarea>
+        <div class="hint" id="material-hint" style="margin-top:6px">写一段创意，或粘贴小说片段。AI 会补全人物、场景和台词。</div>
+        <div class="actions">
+          <button class="btn" id="btn-clear">清空</button>
+          <span class="sp"></span>
+          <button class="btn primary" id="btn-gen">开始生成</button>
+        </div>
+      </div>
+
+      <div class="card" id="out-card" style="display:none">
+        <div class="h4-row"><h4 class="h4" id="out-title">生成结果</h4><span class="sp"></span><span class="hint" id="progress"></span></div>
+        <div class="tabs" id="out-tabs"></div>
+        <div id="out-body"></div>
+        <div class="actions" id="out-actions"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let _tt;
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(_tt);_tt=setTimeout(()=>t.style.display='none',4500)}
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||d.message||'请求失败');return d}
+const MODE_HINT={
+  plot:{title:'剧情描述 / 小说段落',hint:'写一段创意，或粘贴小说片段。AI 会补全人物、场景和台词。',btn:'开始生成',ph:'把你想到的一段话写在这里，或者直接粘贴小说剧情。\n\n例：末日在废土，一个修表匠发现自己每天醒来都会忘掉最亲的人，但手腕上的表永远停在她死去那一秒。'},
+  image:{title:'图片描述 / 视觉参考',hint:'描述你想要的画面或贴上图片说明。AI 会写视觉连续性剧本，强调整组画面不崩脸。',btn:'开始生成',ph:'描述你想要的画面、人物外貌、场景与光线……'},
+  rewrite:{title:'已有剧本（将被优化）',hint:'贴入你的原剧本，AI 保留核心剧情，压缩铺垫、强化冲突、加钩子。',btn:'优化剧本',ph:'把你的原剧本粘贴在这里。AI 会保留核心剧情，只做结构和节奏的优化。'},
+  import:{title:'导入已有剧本',hint:'粘贴或导入你的剧本原文，**不做任何改写**，直接进入分镜环节。',btn:'导入并继续',ph:'把你的剧本原文粘贴在这里，或者点右上角「导入 txt」。\n\n这份剧本不会被 AI 改写，原样进入分镜环节。'}
+};
+const S={mode:'plot',duration:'30秒',styleId:'palace',customStyle:'',episodes:1,modes:{},styles:[],durations:[],material:'',script:null,review:null,assets:null,groups:null,h3:null,series:null,curEp:null,tab:'result',name:'',model:''};
+const LS='wy_drama_project_v1';
+
+function setStep(n){$$('#steps .step').forEach(e=>e.classList.toggle('active',+e.dataset.s<=n))}
+function renderOpts(){
+  $('#modes').innerHTML=Object.entries(S.modes).map(([id,label])=>`<button class="mode ${id===S.mode?'on':''}" data-id="${esc(id)}">${esc(label)}</button>`).join('');
+  $('#modes').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;S.mode=b.dataset.id;renderOpts()};
+  if(!$('#duration').options.length)$('#duration').innerHTML=S.durations.map(d=>`<option value="${esc(d)}" ${d===S.duration?'selected':''}>${esc(d)}</option>`).join('');
+  $('#styles').innerHTML=S.styles.map(s=>`<button class="style ${s.id===S.styleId?'on':''}" data-id="${esc(s.id)}" title="${esc(s.hint)}"><span class="ic">${esc(s.icon)}</span><span>${esc(s.label)}</span></button>`).join('')+`<button class="style ${S.styleId==='custom'?'on':''}" data-id="custom"><span class="ic">✎</span><span>自定义</span></button>`;
+  $('#styles').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;S.styleId=b.dataset.id;renderOpts()};
+  $('#custom-wrap').style.display=S.styleId==='custom'?'':'none';
+  const h=MODE_HINT[S.mode]||MODE_HINT.plot, ep=Math.max(1,parseInt($('#episodes').value,10)||1);
+  $('#material-title').textContent=h.title;$('#material-hint').textContent=h.hint;$('#material').placeholder=h.ph;
+  $('#btn-gen').textContent=S.mode==='import'?h.btn:(ep>1?`生成 ${ep} 集大纲`:h.btn);
+}
+function saveProject(){try{localStorage.setItem(LS,JSON.stringify({...S,material:$('#material').value}))}catch(e){}}
+function restoreProject(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)Object.assign(S,d);$('#material').value=S.material||'';$('#episodes').value=S.episodes||1;$('#custom').value=S.customStyle||'';if(S.script||S.series)showOut()}catch(e){}}
+
+async function runJob(kind,params,label){
+  $('#progress').textContent=(label||'生成中')+'…';
+  const {job_id}=await api('/api/llm/job',{kind,params});
+  for(let i=0;i<900;i++){
+    await new Promise(r=>setTimeout(r,1500));
+    const st=await api('/api/llm/job/'+job_id);
+    if(st.state==='done'){$('#progress').textContent='';return st.result}
+    if(st.state==='error'){throw new Error(st.error||'生成失败')}
+    $('#progress').textContent=(label||'生成中')+'… '+Math.floor(i*1.5)+'s';
+  }
+  throw new Error('超时，请重试');
+}
+function pretty(v){return typeof v==='string'?v:JSON.stringify(v,null,2)}
+function showOut(){
+  $('#out-card').style.display='';
+  const tabs=[['result','生成结果']];
+  if(S.series)tabs.push(['series','分集大纲']);
+  if(S.review)tabs.push(['review','审核评分']);
+  if(S.assets)tabs.push(['assets','人物场景']);
+  if(S.groups)tabs.push(['storyboard','分镜']);
+  if(S.h3)tabs.push(['h3','H3提示词']);
+  if(!tabs.some(t=>t[0]===S.tab))S.tab='result';
+  $('#out-tabs').innerHTML=tabs.map(([k,n])=>`<button class="tab ${k===S.tab?'on':''}" data-k="${k}">${n}</button>`).join('');
+  $('#out-tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.tab=b.dataset.k;showOut()};
+  const val=S.tab==='series'?S.series:S.tab==='review'?S.review:S.tab==='assets'?S.assets:S.tab==='storyboard'?S.groups:S.tab==='h3'?S.h3:S.script;
+  $('#out-body').innerHTML=`<pre class="result">${esc(pretty(val))}</pre>`;
+  const acts=[];
+  acts.push(`<button class="btn" data-a="copy">复制内容</button>`);
+  if(S.script){
+    acts.push(`<button class="btn" data-a="review">审核评分</button>`);
+    acts.push(`<button class="btn" data-a="assets">提取人物场景</button>`);
+    acts.push(`<button class="btn primary" data-a="storyboard">拆分镜</button>`);
+  }
+  if(S.groups)acts.push(`<button class="btn primary" data-a="h3">生成 H3 视频提示词</button>`);
+  acts.push(`<span class="sp"></span><button class="btn" data-a="export">导出 md</button>`);
+  $('#out-actions').innerHTML=acts.join('');
+  $('#out-actions').onclick=async e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    try{
+      if(a==='copy'){await navigator.clipboard.writeText(pretty(val));toast('已复制')}
+      else if(a==='export'){const blob=new Blob(['# 短剧分镜提示词\n\n'+pretty(val)],{type:'text/markdown;charset=utf-8'});const u=URL.createObjectURL(blob);const x=document.createElement('a');x.href=u;x.download='短剧分镜提示词.md';x.click();URL.revokeObjectURL(u)}
+      else if(a==='review'){S.review=await runJob('review',{script:S.script},'审核评分');S.tab='review';setStep(3);saveProject();showOut()}
+      else if(a==='assets'){S.assets=await runJob('assets',{script:S.script},'提取人物场景');S.tab='assets';saveProject();showOut()}
+      else if(a==='storyboard'){S.groups=await runJob('storyboard',{script:S.script,shot_seconds:10},'拆分镜');S.tab='storyboard';setStep(4);saveProject();showOut();toast('分镜已生成，可继续生成 H3 视频提示词')}
+      else if(a==='h3'){S.h3=await runJob('h3',{groups:S.groups,script:S.script,shot_seconds:10},'生成 H3 提示词');S.tab='h3';saveProject();showOut();toast('H3 视频提示词已生成')}
+    }catch(err){toast(err.message,true)}
+  };
+}
+async function doGen(){
+  const material=$('#material').value.trim();
+  if(!material)return toast('先写点剧情或粘贴小说段落',true);
+  S.material=material;S.duration=$('#duration').value;S.episodes=Math.max(1,parseInt($('#episodes').value,10)||1);S.customStyle=$('#custom').value.trim();
+  const b=$('#btn-gen');b.disabled=true;b.textContent='生成中…';
+  try{
+    if(S.mode==='import'){
+      S.script={title:'导入剧本',text:material};S.series=null;S.tab='result';setStep(2);showOut();saveProject();toast('已导入，可直接拆分镜');
+    }else if(S.episodes>1){
+      const r=await runJob('series',{material,episodes:S.episodes,duration:S.duration,style_id:S.styleId,custom_style:S.customStyle,mode:S.mode},'生成分集大纲');
+      S.series=r;S.script=null;S.tab='series';setStep(2);showOut();saveProject();toast('分集大纲已生成');
+    }else{
+      const r=await runJob('script-v2',{mode:S.mode,material,duration:S.duration,style_id:S.styleId,custom_style:S.customStyle},'生成剧本');
+      S.script=r;S.series=null;S.tab='result';setStep(2);showOut();saveProject();toast('剧本已生成，下一步可审核评分或拆分镜');
+    }
+  }catch(err){toast(err.message,true)}
+  b.disabled=false;renderOpts();
+}
+$('#material').oninput=()=>{$('#count').textContent=$('#material').value.length+' 字'};
+$('#episodes').oninput=renderOpts;
+$('#btn-gen').onclick=doGen;
+$('#btn-clear').onclick=()=>{$('#material').value='';$('#count').textContent='0 字'};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#material').value=rd.result;$('#count').textContent=rd.result.length+' 字'};rd.readAsText(f,'utf-8')};
+$('#btn-settings').onclick=()=>window.open('/static/api-settings.html','_blank');
+$('#btn-new').onclick=()=>{if(!confirm('清空当前内容，新建剧本？'))return;localStorage.removeItem(LS);location.reload()};
+$('#btn-projects').onclick=()=>{if(S.name||S.script||S.series)toast('当前项目已自动保存在本机浏览器');else toast('还没有保存的项目')};
+(async()=>{
+  try{
+    const [m,p]=await Promise.all([api('/api/llm/script-modes'),api('/api/llm/providers')]);
+    S.modes=m.modes||{};S.styles=m.styles||[];S.durations=m.durations||[];
+    S.model=p.current_model||'';S.name=p.current_label||'';
+    $('#model').textContent=p.configured?`${p.current_label||''} / ${S.model}`:'未配置 API · 点右上角 API设置';
+    renderOpts();restoreProject();
+  }catch(e){toast('加载失败：'+e.message,true)}
+})();
+</script>
+</body>
+</html>

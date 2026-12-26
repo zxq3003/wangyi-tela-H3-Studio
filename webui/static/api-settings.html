@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线API设置 · WangYi AI Studio</title>
+<link rel="icon" href="/static/brand/wy-logo.png">
+<style>
+:root{--bg:#eaf3fc;--card:#fff;--line:#dbe7f4;--text:#1c2c40;--muted:#7c8ca3;--blue:#2f86d9;--blue-l:#e8f3ff;--green:#22a06b;--red:#d9534f;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 "Microsoft YaHei","PingFang SC",-apple-system,sans-serif;padding:34px 24px 60px}
+.wrap{max-width:900px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.3px}
+.status{color:var(--muted);font-size:13px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#2474bf;color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:0 4px 18px rgba(47,134,217,.06);margin-bottom:18px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
+.card-h h2{margin:0;font-size:16px;font-weight:700}
+.card-h .sub{color:var(--muted);font-size:13px}
+.prov{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.prov button{border:1px solid var(--line);background:#f5f9fd;color:#41556f;border-radius:20px;padding:6px 15px;font-size:13px;cursor:pointer;transition:.15s}
+.prov button:hover{border-color:var(--blue);color:var(--blue)}
+.prov button.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue);font-weight:700}
+label{display:block;margin:14px 0 6px;font-size:13px;font-weight:600;color:#48607b}
+input,select{width:100%;height:40px;border:1px solid var(--line);border-radius:9px;background:#f6f9fd;padding:0 13px;font-size:13.5px;color:var(--text);outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,134,217,.12)}
+.row{display:flex;gap:14px}
+.row>div:first-child{flex:1}
+.row>div:last-child{width:180px;flex:none}
+.hint{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.hint a{color:var(--blue);text-decoration:none}
+.hint a:hover{text-decoration:underline}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px}
+.info>div{display:flex;flex-direction:column;gap:2px}
+.info span{font-size:12px;color:var(--muted)}
+.info p{margin:0;font-size:13.5px;font-weight:500}
+.ok{color:var(--green)!important}
+.bad{color:var(--red)!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b2c42;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 26px rgba(0,0,0,.22);z-index:99;max-width:80vw;display:none}
+.toast.err{background:#c0392b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>在线API设置</h1>
+    <span class="status" id="status">读取中…</span>
+    <span class="sp"></span>
+    <button class="btn" id="btn-test">测试连接</button>
+    <button class="btn primary" id="btn-save">保存设置</button>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="dot"></span><h2>文字模型</h2><span class="sub">用来把创意写成剧本、把剧本拆成分镜提示词</span></div>
+    <div class="prov" id="providers"></div>
+    <label>端点 URL</label>
+    <input id="endpoint" placeholder="https://api.deepseek.com/v1">
+    <label>API Key</label>
+    <input id="apikey" type="password" placeholder="sk-..." autocomplete="off">
+    <div class="row">
+      <div><label>模型名称</label><input id="model" placeholder="deepseek-chat"></div>
+      <div><label>协议</label><select id="mode">
+        <option value="openai">OpenAI 兼容</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="gemini">Gemini 兼容</option>
+      </select></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="dot"></span><h2>本地信息</h2></div>
+    <div class="info">
+      <div><span>配置文件</span><p>data/llm.json</p></div>
+      <div><span>Key 存储</span><p>只存在本机，不外传、不上传</p></div>
+      <div><span>当前模型</span><p id="cur-model">-</p></div>
+      <div><span>连接状态</span><p id="cur-state">-</p></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+let providers = [], cfg = {};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(url, body){
+  const r = await fetch(url, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
+  const d = await r.json();
+  if(!r.ok || d.error) throw new Error(d.error || d.message || '请求失败');
+  return d;
+}
+let _tt;
+function toast(msg, err){const t=$('#toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(_tt);_tt=setTimeout(()=>t.style.display='none',4200)}
+function render(){
+  const cur = cfg.provider || 'deepseek', meta = providers.find(p=>p.id===cur) || providers[0] || {};
+  $('#providers').innerHTML = providers.map(p=>`<button class="${p.id===cur?'on':''}" data-id="${esc(p.id)}">${esc(p.label)}</button>`).join('');
+  $('#providers').onclick = e => {
+    const b = e.target.closest('[data-id]'); if(!b) return;
+    const p = providers.find(x=>x.id===b.dataset.id); if(!p) return;
+    cfg.provider = p.id; cfg.endpoint = p.endpoint || ''; cfg.model = p.model || ''; cfg.mode = p.mode || 'openai';
+    render();
+  };
+  $('#endpoint').value = cfg.endpoint || meta.endpoint || '';
+  $('#model').value = cfg.model || meta.model || '';
+  $('#mode').value = cfg.mode || meta.mode || 'openai';
+  $('#apikey').value = '';
+  const hint = meta.keyHint ? `<a href="${esc(meta.keyLink)}" target="_blank" rel="noopener">${esc(meta.keyHint)}</a>` : '';
+  $('#hint').innerHTML = (cfg.has_key ? '已保存 Key（留空 = 不修改）' : '还没填 Key') + (hint ? ' · ' + hint : '');
+  const ok = !!((cfg.endpoint || meta.endpoint) && cfg.has_key);
+  $('#status').textContent = ok ? `已配置 · ${meta.label||''} / ${cfg.model||meta.model||''}` : '还没配置，下面填好端点、Key 和模型名';
+  $('#cur-model').textContent = cfg.model || meta.model || '未填';
+  $('#cur-state').innerHTML = ok ? '<span class="ok">已配置</span>' : '<span class="bad">未配置</span>';
+}
+function currentCfg(){return {provider:cfg.provider||'deepseek',endpoint:$('#endpoint').value.trim(),api_key:$('#apikey').value.trim(),model:$('#model').value.trim(),mode:$('#mode').value}}
+async function load(){const d=await api('/api/llm/providers');providers=d.providers||[];cfg={...(d.config||{}),has_key:d.has_key};render()}
+$('#btn-save').onclick = async () => {
+  const b=$('#btn-save');b.disabled=true;
+  try{const r=await api('/api/llm/config',currentCfg());await load();toast(r.configured?'设置已保存':'已保存。还缺 API Key 或模型名',!r.configured)}
+  catch(e){toast('保存失败：'+e.message,true)}
+  b.disabled=false;
+};
+$('#btn-test').onclick = async () => {
+  const b=$('#btn-test');b.disabled=true;const old=b.textContent;b.textContent='测试中...';
+  try{const r=await api('/api/llm/test',{config:currentCfg()});toast(r.message,!r.ok);$('#cur-state').innerHTML=r.ok?'<span class="ok">连接正常</span>':'<span class="bad">连不上</span>'}
+  catch(e){toast('测试失败：'+e.message,true)}
+  b.disabled=false;b.textContent=old;
+};
+load().catch(e=>toast('读取配置失败：'+e.message,true));
+</script>
+</body>
+</html>

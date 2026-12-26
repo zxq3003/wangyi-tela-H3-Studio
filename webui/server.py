@@ -3745,6 +3745,74 @@ def safe_file(path_str):
     return None
 
 
+# --------------------------------------------------------- 在线 API 长任务（短剧分镜提示词生成）
+_LLM_JOBS = {}
+_LLM_JOBS_LOCK = threading.Lock()
+
+
+def _llm_job_set(jid, **kw):
+    with _LLM_JOBS_LOCK:
+        cur = _LLM_JOBS.get(jid) or {}
+        cur.update(kw)
+        _LLM_JOBS[jid] = cur
+        if len(_LLM_JOBS) > 200:
+            for k in list(_LLM_JOBS)[:-200]:
+                _LLM_JOBS.pop(k, None)
+
+
+def _run_llm_job(jid, kind, params):
+    """后台线程跑 LLM 调用，结果写回任务表。"""
+    import llm
+    import h3_templates
+    try:
+        saved = {}
+        try:
+            saved = json.loads((DATA / "llm.json").read_text(encoding="utf-8"))
+        except Exception:
+            pass
+        cfg = dict(saved)
+        cfg.update(params.get("config") or {})
+        if not str(cfg.get("api_key") or "").strip():
+            cfg["api_key"] = saved.get("api_key") or ""
+        if kind == "script":
+            r = llm.generate_script(cfg, params.get("idea", ""), params.get("duration") or "30秒", params.get("extra", ""))
+        elif kind == "script-v2":
+            r = llm.generate_script_v2(cfg, params.get("mode") or "plot", params.get("material") or "",
+                                       params.get("duration") or "30秒", params.get("style_id") or "",
+                                       params.get("custom_style") or "")
+        elif kind == "review":
+            r = llm.review_script(cfg, params.get("script") or {})
+        elif kind == "assets":
+            r = llm.extract_assets(cfg, params.get("script") or {})
+        elif kind == "series":
+            r = llm.generate_series(cfg, params.get("material") or "", params.get("episodes") or 10,
+                                    params.get("duration") or "30秒", params.get("style_id") or "",
+                                    params.get("custom_style") or "", params.get("mode") or "plot")
+        elif kind == "episode":
+            r = llm.expand_episode(cfg, params.get("series") or {}, params.get("episode") or {},
+                                   params.get("duration"), params.get("style_id") or "", params.get("custom_style") or "")
+        elif kind == "storyboard":
+            try:
+                ss = int(params.get("shot_seconds")) if params.get("shot_seconds") else None
+            except (TypeError, ValueError):
+                ss = None
+            r = llm.generate_storyboard(cfg, params.get("script") or {}, params.get("extra", ""), ss)
+        elif kind == "h3":
+            try:
+                ss = int(params.get("shot_seconds") or 10)
+            except (TypeError, ValueError):
+                ss = 10
+            images = params.get("images") or h3_templates.collect_shot_images(params.get("groups") or [])
+            r = llm.generate_h3_prompts(cfg, params.get("groups") or [], ss, images,
+                                        params.get("template_mode") or "compact",
+                                        params.get("script") or {}, params.get("language") or "zh")
+        else:
+            raise ValueError("未知任务类型：" + str(kind))
+        _llm_job_set(jid, state="done", result=r)
+    except Exception as e:
+        _llm_job_set(jid, state="error", error=f"{type(e).__name__}: {e}")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "telaWebUI/2.0"
 
@@ -3884,6 +3952,64 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    # --------------------------------------------------------- 在线 API 设置 / 短剧分镜
+    def _llm_saved(self):
+        try:
+            return json.loads((DATA / "llm.json").read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def get_api_llm_providers(self):
+        import llm
+        saved = self._llm_saved()
+        r = llm.resolve_config(saved)
+        return self.send_json({"ok": True, "providers": llm.PROVIDERS,
+            "config": {k: v for k, v in saved.items() if k != "api_key"},
+            "has_key": bool((saved.get("api_key") or "").strip()),
+            "configured": r["configured"], "current_model": r["model"], "current_label": r["label"]})
+
+    def get_api_llm_script_modes(self):
+        import llm
+        return self.send_json({"ok": True, "modes": llm.SCRIPT_MODES,
+            "styles": llm.STYLE_PRESETS, "durations": list(llm.DURATIONS.keys())})
+
+    def get_api_llm_job(self, jid):
+        with _LLM_JOBS_LOCK:
+            j = _LLM_JOBS.get(jid)
+        return self.send_json(j or {"state": "error", "error": "任务记录已过期（服务重启过），请重试"})
+
+    def handle_llm_api(self, path):
+        import llm
+        b = self.read_json()
+        if path == "/api/llm/config":
+            old = self._llm_saved()
+            new = {k: b.get(k, old.get(k, "")) for k in ("provider", "endpoint", "api_key", "model", "mode")}
+            if not str(b.get("api_key") or "").strip():
+                new["api_key"] = old.get("api_key", "")
+            (DATA / "llm.json").write_text(json.dumps(new, ensure_ascii=False, indent=2), encoding="utf-8")
+            r = llm.resolve_config(new)
+            return self.send_json({"ok": True, "configured": r["configured"],
+                "config": {k: v for k, v in new.items() if k != "api_key"},
+                "has_key": bool(new["api_key"])})
+        if path == "/api/llm/test":
+            saved = self._llm_saved()
+            cfg = dict(saved)
+            cfg.update(b.get("config") or {})
+            if not str(cfg.get("api_key") or "").strip():
+                cfg["api_key"] = saved.get("api_key") or ""
+            try:
+                return self.send_json(llm.test_connection(cfg))
+            except Exception as e:
+                return self.send_json({"ok": False, "message": str(e)})
+        if path == "/api/llm/job":
+            kind = str(b.get("kind") or "").strip()
+            params = b.get("params") or {}
+            jid = "job_" + uuid.uuid4().hex[:12]
+            _llm_job_set(jid, state="running", kind=kind, created=time.time())
+            threading.Thread(target=_run_llm_job, args=(jid, kind, params), daemon=True).start()
+            return self.send_json({"job_id": jid})
+        return self.send_json({"ok": False, "error": "not found"}, 404)
+
     # --------------------------------------------------------- GET
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -3906,6 +4032,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "not found"}, 404)
         if path == "/api/config":
             return self.send_json({"ok": True, "models_dir": str(models_dir()), **scan_models(), "model_links": MODEL_LINKS, "lora_links": LORA_LINKS})
+        if path == "/api/llm/providers":
+            return self.get_api_llm_providers()
+        if path == "/api/llm/script-modes":
+            return self.get_api_llm_script_modes()
+        if path.startswith("/api/llm/job/"):
+            return self.get_api_llm_job(path[len("/api/llm/job/"):])
         if path == "/api/depth":
             return self.send_json({"ok": True, **depth_info()})
         if path == "/api/announce":
@@ -4043,6 +4175,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "需要先输入访问密码，刷新页面"}, 401)
         if CLOUD and path.startswith("/api/update/"):
             return self.send_json({"ok": False, "error": "云端版靠更新镜像升级，不在这里更新"}, 400)
+        if path.startswith("/api/llm/"):
+            return self.handle_llm_api(path)
         h = getattr(self, "post_" + path.strip("/").replace("/", "_"), None)
         if not h:
             return self.send_json({"ok": False, "error": "not found"}, 404)
